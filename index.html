@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora</title>
+<style>
+body {
+  background-color: #0060b9;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  margin-top: 20px;
+  font-family: Arial, sans-serif;
+  color: darkblue;
+}
+
+.calculadora {
+  background-color: #757575;
+  padding: 20px;
+  border-radius: 20px;
+  box-shadow: 0 0 20px #0005;
+  width: 340px;
+  margin: 0 auto;
+}
+
+.display {
+  background-color: #242424;
+  border-radius: 10px;
+  margin-bottom: 15px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.display-linha {
+  display:flex;
+  align-items: center;
+  justify-content: space-between;
+  background-color: rgba(77, 77, 77, 0.6);
+  border-radius: 8px;
+  padding: 6px 10px;
+  box-shadow: inset 0 0 6px rgba(0,0,0,0.15);
+}
+
+.display-linha label {
+  font-size: 15px;
+  color: #ffffff;
+  width: 120px;
+}
+
+.display-linha div {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  width: 100%;
+  height:60px;
+  font-size: 24px;
+  font-weight:bold;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#expressaoDisplay {
+  font-size: 16px;
+  margin-right: 6px;
+  color:rgb(213, 155, 255)
+}
+
+#resultadoDisplay {
+  font-size: 18px;
+  margin-right: 6px;
+  color:#11f82c
+}
+
+.estado {
+  font-size:10px; 
+}
+
+.botoes {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(7, 60px);
+  gap: 8px;
+}
+
+.botoes div {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 12px;
+  font-size: 20px;
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.2s, transform 0.1s;
+  font-weight: bold;
+  color: #fff;
+}
+
+.botoes div:active {
+  transform: scale(0.96);
+}
+
+.numero { background-color: #0074d9; }
+.operador { background-color: #ff851b; }
+.funcao { background-color: #b10dc9; }
+.igual { background-color: #2ecc40; color: white; grid-column: 3 / 5; }
+.zero { grid-column: 1 / 3; background-color: #0074d9; }
+
+.imgperfil {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+}
+</style>
+</head>
+
+<!--
+Estudante: Leonardo Farias Pessoa Tenório
+Curso: Técnico em Desenvolvimento de Sistemas
+Turma: TEC 206.030
+UC: Desenvolvimento de Sistemas 1
+Professor: Lucas Primo
+Data: 11-11-2025
+-->
+
+<body>
+
+<div class="calculadora">
+  <div class="display">
+    <div class="display-linha">
+      <label>Expressão do cálculo:</label>
+      <div id="expressaoDisplay">
+        <span class="estado">🟣</span><span id="expressao"></span>
+      </div>
+    </div>
+    <div class="display-linha">
+      <label>Resultado:</label>
+      <div id="resultadoDisplay">
+        <span class="estado"></span><span id="resultado"></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="botoes">
+    <div class="numero" onclick="inserir('1')">1</div>
+    <div class="numero" onclick="inserir('2')">2</div>
+    <div class="numero" onclick="inserir('3')">3</div>
+    <div class="operador" onclick="inserir('+')">+</div>
+
+    <div class="numero" onclick="inserir('4')">4</div>
+    <div class="numero" onclick="inserir('5')">5</div>
+    <div class="numero" onclick="inserir('6')">6</div>
+    <div class="operador" onclick="inserir('-')">−</div>
+
+    <div class="numero" onclick="inserir('7')">7</div>
+    <div class="numero" onclick="inserir('8')">8</div>
+    <div class="numero" onclick="inserir('9')">9</div>
+    <div class="operador" onclick="inserir('*')">×</div>
+
+    <div class="numero zero" onclick="inserir('0')">0</div>
+    <div class="numero" onclick="inserir(',')">,</div>
+    <div class="operador" onclick="inserir('/')">÷</div>
+
+    <div class="operador" onclick="funcaoLink()">
+      <img src="https://i.imgur.com/iDbesPJ.gif" class="imgperfil"/>
+    </div>
+    <div class="operador" onclick="funcaoLink2()"><img src="https://media.tenor.com/4zFhi5QI4I4AAAAM/deboche-fada.gif" class="imgperfil"/></div>
+    <div class="operador" onclick="inserir('^')">^</div>
+    <div class="operador" onclick="inserirRaiz()">√</div>
+
+    <div class="operador" onclick="inserir('(')">(</div>
+    <div class="operador" onclick="inserir(')')">)</div>
+    <div class="operador" onclick="inserir('[')">[</div>
+    <div class="operador" onclick="inserir(']')">]</div>
+
+    <div class="funcao" onclick="limparTudo()">♻️</div>
+    <div class="funcao" onclick="apagarUltimo()">⬅️</div>
+    <div class="igual" onclick="calcular()">=</div>
+  </div>
+</div>
+
+<script>
+let expressao = "";
+
+function inserir(valor) {
+  if (valor === ',' && expressao.endsWith(',')) return;
+  if (expressao.length >= 15) return;
+  expressao += valor;
+  atualizarDisplay();
+  estadoEdicao();
+}
+
+function atualizarDisplay() {
+  document.getElementById("expressao").textContent = expressao.slice(0, 15);
+}
+
+function inserirRaiz() {
+  if (expressao.length >= 13) return;
+  let ultimaParte = expressao.match(/(\d+)$|$/);
+  let indice = ultimaParte && ultimaParte[0] ? ultimaParte[0] : "2";
+  if (ultimaParte[0]) expressao = expressao.slice(0, -ultimaParte[0].length);
+  expressao += `(${indice}√(`;
+  atualizarDisplay();
+  estadoEdicao();
+}
+
+function limparTudo() {
+  expressao = "";
+  document.getElementById("resultado").textContent = "";
+  atualizarDisplay();
+  estadoEdicao();
+}
+
+function apagarUltimo() {
+  expressao = expressao.slice(0, -1);
+  atualizarDisplay();
+  estadoEdicao();
+}
+
+function calcular() {
+  try {
+    let expr = expressao.replace(/,/g, "."); // converte vírgula em ponto
+    expr = expr.replace(/\[/g, "(").replace(/\]/g, ")");
+    expr = expr.replace(/(\d)(\()/g, "$1*(").replace(/(\))(\d)/g, ")*$2");
+    expr = expr.replace(/(\d+(\.\d+)?)\^(\d+(\.\d+)?)/g, "Math.pow($1,$3)");
+    expr = expr.replace(/\((\d+)√\(([^)]+)\)\)/g, "Math.pow($2,1/$1)");
+    let resultado = Function(`"use strict"; return (${expr})`)();
+    resultado = parseFloat(resultado.toFixed(4)).toString();
+    resultado = resultado.replace(/\./g, ","); // converte ponto pra vírgula
+    document.getElementById("resultado").textContent = resultado;
+    estadoResultado();
+  } catch (e) {
+    document.getElementById("resultado").textContent = "Erro";
+    estadoResultado();
+  }
+}
+
+function funcaoLink() {
+  alert("O planeta Terra é redondo, gira, está no sistema solar e nós só temos este planeta para viver. O planeta vai permanecer, mas grande parte de nós pode perder a vida na decorrência dos efeitos do Aquecimento Global. Vamos todes fazer nossa parte!\n\nE... Me ajude a fazer meus corres! 🦀 Qualquer ajuda é bem vinda.\nMeu Pix é celular:\n819. 9802-0660 🎩🍷");
+}
+
+function funcaoLink2() {
+  window.open("https://www.wolframalpha.com/examples", "_blank");
+}
+
+function estadoEdicao() {
+  document.querySelector("#expressaoDisplay .estado").textContent = "🟣";
+  document.querySelector("#resultadoDisplay .estado").textContent = "";
+}
+
+function estadoResultado() {
+  document.querySelector("#expressaoDisplay .estado").textContent = "";
+  document.querySelector("#resultadoDisplay .estado").textContent = "🟣";
+}
+
+document.getElementById("expressaoDisplay").addEventListener("click", function() {
+  const nova = prompt("Edite a expressão:", expressao);
+  if (nova !== null) {
+    expressao = nova.slice(0, 15);
+    atualizarDisplay();
+    estadoEdicao();
+  }
+});
+
+// Suporte ao teclado físico
+document.addEventListener("keydown", (event) => {
+  const tecla = event.key;
+
+  if (/[0-9+\-*/%^()\[\]]/.test(tecla)) {
+    inserir(tecla);
+  } else if (tecla === "," || tecla === ".") {
+    inserir(",");
+  } else if (tecla === "Enter") {
+    calcular();
+  } else if (tecla === "Backspace") {
+    apagarUltimo();
+  } else if (tecla === "Escape") {
+    limparTudo();
+  }
+});
+</script>
+
+</body>
+</html>
